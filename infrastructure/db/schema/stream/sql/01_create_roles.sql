@@ -1,0 +1,14 @@
+SELECT 'CREATE ROLE stream_admin LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'stream_admin')\gexec
+
+ALTER ROLE stream_admin LOGIN CREATEDB CREATEROLE NOSUPERUSER PASSWORD :'admin_pw';
+
+SELECT 'CREATE ROLE stream_migrator LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'stream_migrator')\gexec
+
+ALTER ROLE stream_migrator LOGIN NOCREATEDB NOCREATEROLE NOSUPERUSER PASSWORD :'migrator_pw';
+
+SELECT 'CREATE ROLE stream_app LOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'stream_app')\gexec
+
+ALTER ROLE stream_app LOGIN NOCREATEDB NOCREATEROLE NOSUPERUSER PASSWORD :'app_pw';

@@ -1,0 +1,58 @@
+name: stream-local-db
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - stream_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  db-bootstrap:
+    image: postgres:17
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      STREAM_ADMIN_PASSWORD: ${STREAM_ADMIN_PASSWORD:-admin}
+      STREAM_MIGRATOR_PASSWORD: ${STREAM_MIGRATOR_PASSWORD:-migrator}
+      STREAM_APP_PASSWORD: ${STREAM_APP_PASSWORD:-app}
+    volumes:
+      - ../../../db/schema/stream/sql:/bootstrap:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        set -e
+        psql -v ON_ERROR_STOP=1 -v admin_pw="$$STREAM_ADMIN_PASSWORD" -v migrator_pw="$$STREAM_MIGRATOR_PASSWORD" -v app_pw="$$STREAM_APP_PASSWORD" -f /bootstrap/01_create_roles.sql
+        psql -v ON_ERROR_STOP=1 -f /bootstrap/02_create_database.sql
+        psql -v ON_ERROR_STOP=1 -f /bootstrap/03_grant_migrator.sql
+
+  flyway:
+    image: flyway/flyway:11-alpine
+    depends_on:
+      db-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/stream
+      FLYWAY_USER: stream_migrator
+      FLYWAY_PASSWORD: ${STREAM_MIGRATOR_PASSWORD:-migrator}
+      FLYWAY_CONNECT_RETRIES: "10"
+    command: migrate
+    volumes:
+      - ../../../db/migration/stream/sql:/flyway/sql:ro
+
+volumes:
+  stream_pgdata:

@@ -1,0 +1,11 @@
+\c stream
+
+GRANT CONNECT ON DATABASE stream TO stream_migrator;
+GRANT USAGE, CREATE ON SCHEMA public TO stream_migrator;
+
+GRANT CONNECT ON DATABASE stream TO stream_app;
+GRANT USAGE ON SCHEMA public TO stream_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO stream_app;
+
+ALTER DEFAULT PRIVILEGES FOR ROLE stream_migrator IN SCHEMA public
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO stream_app;
