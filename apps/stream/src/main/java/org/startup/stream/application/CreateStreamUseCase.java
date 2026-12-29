@@ -32,6 +32,6 @@ public class CreateStreamUseCase {
         streamRepository.save(stream);
         StreamId id = stream.id();
         log.info("[CreateStreamUseCase]: New stream created: {}", id);
-        return new CreateStreamResult(id.value().toString());
+        return new CreateStreamResult(id.value());
     }
 }

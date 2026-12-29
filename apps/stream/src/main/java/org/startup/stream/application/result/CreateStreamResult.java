@@ -1,4 +1,6 @@
 package org.startup.stream.application.result;
 
-public record CreateStreamResult(String id) {
+import java.util.UUID;
+
+public record CreateStreamResult(UUID id) {
 }

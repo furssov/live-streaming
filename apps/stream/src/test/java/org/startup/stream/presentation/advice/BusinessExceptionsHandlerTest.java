@@ -1,8 +1,10 @@
 package org.startup.stream.presentation.advice;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpInputMessage;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.startup.stream.domain.exception.DomainValidationException;
 import org.startup.stream.domain.exception.StreamNotFoundException;
 import org.startup.stream.domain.exception.StreamStatusTransitionException;
@@ -40,6 +42,14 @@ class BusinessExceptionsHandlerTest {
                 handler.handleNotFoundException(new StreamNotFoundException(StreamId.generate()));
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void handleBadRequest_whenCalled_thenStatusIsBadRequest() {
+        ResponseEntity<Map<String, String>> response =
+                handler.handleBadRequest(new HttpMessageNotReadableException("malformed", (HttpInputMessage) null));
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
     @Test

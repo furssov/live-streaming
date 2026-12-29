@@ -11,11 +11,11 @@ import org.startup.stream.application.result.CreateStreamResult;
 import org.startup.stream.domain.model.Stream;
 import org.startup.stream.domain.repository.StreamRepository;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.springframework.test.util.AssertionErrors.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
 class CreateStreamUseCaseTest {
@@ -30,7 +30,7 @@ class CreateStreamUseCaseTest {
     void execute_whenValidCommand_thenReturnsId() {
         CreateStreamResult result = createStreamUseCase.execute(new CreateStreamCommand("stream", "description"));
 
-        assertThat(result.id()).isNotBlank();
+        assertTrue("Id is not null", result.id() != null);
     }
 
     @Test
