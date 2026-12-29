@@ -1,0 +1,22 @@
+name: Stream app build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-jar:
+    uses: ./.github/workflows/build-jar.yaml
+    with:
+      code-directory: apps/stream
+      java-version: '25'
+
+  build-image:
+    needs: build-jar
+    uses: ./.github/workflows/build-image.yaml
+    with:
+      dockerile-full-path: infrastructure/docker/stream/Dockerfile
+      image-name: stream

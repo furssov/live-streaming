@@ -1,0 +1,35 @@
+name: Build jar
+on:
+  workflow_call:
+    inputs:
+      runner:
+        default: ubuntu-22.04
+        type: string
+      java-version:
+        default: '25'
+        type: string
+      code-directory:
+        type: string
+        required: true
+
+jobs:
+  build-jar:
+    name: Build jar
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - name: Clone code
+        uses: actions/checkout@v4
+      - name: Setup JDK
+        uses: actions/setup-java@v4
+        with:
+          java-version: ${{ inputs.java-version }}
+          distribution: 'temurin'
+          cache: 'maven'
+      - name: JAR
+        run: cd  ${{ inputs.code-directory }} && mvn clean package
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-jar
+          path:  ${{ inputs.code-directory }}/target/*.jar
+          retention-days: 1
